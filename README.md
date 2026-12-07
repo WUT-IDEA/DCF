@@ -1,56 +1,103 @@
-# Anonymous Code Release
+# DCF: Disentangle-then-Calibrate Framework
 
-Anonymous code for the submission. Hyper-parameters are in `config.yaml`.
+This repository contains the official implementation of our AAAI 2027 paper:
+
+**What Does Composition Bring to Popularity Debiasing in Bundle Recommendation? Two Sides of a Coin**
+
+Ming Li, Lin Li, Zhengkai Tu, Jingling Yuan, and Jimmy Xiangji Huang.
+
+The 41st AAAI Conference on Artificial Intelligence (AAAI-27), 2027.
+
+## Citation
+
+If you find our work or code useful in your research, please cite our paper:
+
+```bibtex
+@inproceedings{DCF:aaai27,
+  author    = "Li, Ming and Li, Lin and Tu, Zhengkai and Yuan, Jingling and Huang, Jimmy Xiangji",
+  year      = 2027,
+  title     = "{What Does Composition Bring to Popularity Debiasing in Bundle Recommendation? Two Sides of a Coin}",
+  booktitle = "Proceedings of the AAAI Conference on Artificial Intelligence (AAAI-27)",
+}
+```
 
 ## Requirements
 
 - Python >= 3.8
 - PyTorch (CUDA recommended)
-- `pyyaml`, `numpy`, `scipy`, `tqdm`, `tensorboard`
+- PyYAML
+- NumPy
+- SciPy
+- tqdm
+- TensorBoard
 
 ## Datasets
 
-Place datasets under `./datasets/{Youshu,NetEase,iFashion}/` with:
+We conduct experiments on three widely used bundle recommendation datasets: **Youshu, NetEase, and iFashion**.
 
-- `user_bundle_train.txt` / `user_bundle_tune.txt` / `user_bundle_test.txt`
-- `user_item.txt`
-- `bundle_item.txt`
-- `{Dataset}_data_size.txt`
+Place the datasets under `./datasets/` with the following structure:
 
-## Pipeline
+```text
+datasets/
+├── Youshu/
+├── NetEase/
+└── iFashion/
+```
 
-Training has three stages. Set the dataset (`-d`) and GPU (`-g`) as needed.
-Supported datasets: `Youshu`, `NetEase`, `iFashion`. Default model: `CrossCBR`.
+Each dataset directory should contain the following files:
 
-### 1. Train the recommender
+```text
+user_bundle_train.txt
+user_bundle_tune.txt
+user_bundle_test.txt
+user_item.txt
+bundle_item.txt
+{Dataset}_data_size.txt
+```
+
+## Training Pipeline
+
+The training pipeline consists of three stages. Specify the dataset (`-d`), GPU (`-g`), and backbone model (`-m`) as needed.
+
+Supported datasets: `Youshu`, `NetEase`, and `iFashion`.
+
+### Stage 1: Train the Backbone Recommender
 
 ```bash
 python train.py -g 0 -d Youshu -m CrossCBR
 ```
 
-Add `--resume` to skip training if a checkpoint already exists.
+Use `--resume` to skip training if a pre-trained checkpoint is available.
 
-### 2. Train flow-matching generators (UB and UI)
+### Stage 2: Train the Flow-Matching Generators
 
-Requires the stage-1 recommender checkpoint.
+This stage requires the pre-trained recommender checkpoint from Stage 1.
 
 ```bash
 python train_gen.py -g 0 -d Youshu -m CrossCBR --target ub
 python train_gen.py -g 0 -d Youshu -m CrossCBR --target ui
 ```
 
-### 3. Distill
+### Stage 3: Distillation
 
-Requires stage-1 and stage-2 checkpoints.
+This stage requires the checkpoints from Stages 1 and 2.
 
 ```bash
 python train_distill.py -g 0 -d Youshu -m CrossCBR
 ```
 
+## Hyperparameters
+
+Dataset-specific hyperparameters and random seeds are provided in `config.yaml`.
+
 ## Outputs
 
-- Checkpoints: `./checkpoints/`
-- Text logs: `./log/`
-- TensorBoard: `./runs/`
+Training outputs are saved in the following directories:
 
-Tune hyper-parameters per dataset in `config.yaml` (including `seed`).
+- Checkpoints: `./checkpoints/`
+- Training logs: `./log/`
+- TensorBoard logs: `./runs/`
+
+## Contact
+
+For any questions regarding the paper or implementation, please open an issue or contact Ming Li (liming7677@whut.edu.cn).
