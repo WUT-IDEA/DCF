@@ -1,0 +1,231 @@
+Youshu:
+  data_path: './datasets'
+  seed: 42
+  batch_size_train: 2048 # the batch size for rec training
+  batch_size_gen_train: 128 # the batch size for gen stage training
+  batch_size_test: 2048 # the batch size for testing
+  topk: [10, 20, 40, 80] # the topks metrics for evaluation
+  neg_num: 1 # number of negatives used for BPR loss. All the experiments use 1.
+  
+  # search hyperparameters
+  # the following are the best settings
+  aug_type: "ED" # options: ED, MD, OP
+  ed_interval: 1 # by how many epochs to dropout edge, default is 1
+  embedding_sizes: [64] # the embedding size for user, bundle, and item
+  num_layerss: [1] # number of layers for the infomation progagation over the item- and bundle-level graphs
+
+  # the following dropout rates are with respect to the "aug_type", i.e., if aug_type is ED, the following dropout rates are for ED.
+  item_level_ratios: [0.2] # the dropout ratio for item-view graph
+  bundle_level_ratios: [0.2] # the dropout ratio for bundle-view graph
+  bundle_agg_ratios: [0.2] # the dropout ratio for bundle-item affiliation graph
+
+  lrs: [1.0e-3] # learning rate
+  l2_regs: [1.0e-4] # the l2 regularization weight: lambda_2
+  c_lambdas: [0.04] # the contrastive loss weight: lambda_1, best: 0.04
+  c_temps: [0.25] # the temperature in the contrastive loss: tau
+  BL_BALF_lambda: 1.0e-8 # the regularization weight: BALF_lambda, best: 1.0e-8
+  IL_BALF_lambda: 1.0e-8 # the regularization weight: BALF_lambda, best: 1.0e-8
+  ipl_lambda: 1.0e-6 # the IPL loss weight: ipl_lambda
+
+  epochs: 100 # number of epochs to train
+  test_interval: 5 # by how many epochs to run the validation and testing.
+
+  # stage 2: flow matching generation
+  gen_steps_ub: 2000 # total training batches for UB flow matcher
+  gen_steps_ui: 2000 # total training batches for UI flow matcher
+  gen_lr_ub: 0.0003
+  gen_lr_ui: 0.0003
+  gen_l2_reg: 1.0e-4
+  gen_test_every: 100 # run validation/testing every N batches
+  curriculum_enabled: false     # curriculum learning: easy -> hard bundle pairs
+  curriculum_warmup_ratio: 0.2 # fraction of total_steps to anneal from easy to hard
+  fm_bpr_lambda: 1.0
+  fm_l2_lambda: 1.0
+  fm_infer_steps_ub: 1
+  fm_infer_steps_ui: 1
+  fm_infer_t_end_ub: 1.0
+  fm_infer_t_end_ui: 1.0
+  fm_init_noise_std_ub: 1.0
+  fm_init_noise_std_ui: 1.0
+  fm_sample_k: 128
+  fm_time_dim: 64
+
+  fm_hidden_mult: 1.0 # 0.015625
+  fm_pop_mlp_hidden_mult: 1.0
+  fm_pop_log_power_bundle: 1.0
+  fm_pop_log_power_item: 1.0
+  decompose_t: 1.0
+
+  # stage 3: pop distillation
+  distill_steps: 2000
+  distill_test_every: 25
+  distill_lr: 0.0001
+  distill_l2_reg: 1.0e-6 #0.000001
+  distill_early_stop: 10 # consecutive evals without new best → stop (0 = disabled)
+  
+  batch_size_pop_distill: 64
+  batch_size_pref_distill: 64 # defaults to batch_size_pop_distill
+
+  pop_distill_num_groups: 4 # 1 = global KL; >1 = per-popularity-group KL
+  pop_distill_temp: 1.0 # [0.6, 0.8, 1.0, 1.2]
+  pop_distill_lambda: 1.0
+  pop_distill_pop_power: 0.0 # >0 head-focused; 0 uniform
+
+  pop_distill_temp_real: 0.8 # temperature for UI → ground-truth pop KL
+  pop_distill_lambda_ui: 3.0 # weight for UI → ground-truth pop loss
+
+  pref_distill_temp: 0.25
+  pref_distill_lambda: 0.0
+  pref_distill_pop_power: 0.0 # 0 uniform; <0 tail-focused
+
+
+NetEase:
+  data_path: './datasets'
+  seed: 42
+  batch_size_train: 2048
+  batch_size_gen_train: 2048
+  batch_size_test: 2048
+  topk: [10, 20, 40, 80]
+  neg_num: 1
+
+  # the following are the best settings
+  aug_type: "ED"
+  ed_interval: 1
+  embedding_sizes: [64]
+  num_layerss: [1]
+  lrs: [1.0e-3]
+  item_level_ratios: [0.1]
+  bundle_level_ratios: [0.3]
+  bundle_agg_ratios: [0.1]
+  l2_regs: [1.0e-4]
+
+  c_lambdas: [0.1]
+  c_temps: [0.25]
+  BL_BALF_lambda: 1.0e-8 # the regularization weight: BALF_lambda, best: 1.0e-8
+  IL_BALF_lambda: 1.0e-8 # the regularization weight: BALF_lambda, best: 1.0e-8
+  ipl_lambda: 1.0e-6 # the IPL loss weight: ipl_lambda
+
+  epochs: 100
+  test_interval: 5
+
+  # stage 2: flow matching generation
+  gen_steps_ub: 2000 # total training batches for UB flow matcher
+  gen_steps_ui: 2000 # total training batches for UI flow matcher
+  gen_lr_ub: 0.0003
+  gen_lr_ui: 0.0003
+  gen_l2_reg: 1.0e-4
+  gen_test_every: 200 # run validation/testing every N batches
+  curriculum_enabled: false
+  curriculum_warmup_ratio: 0.5
+  fm_bpr_lambda: 1.0
+  fm_l2_lambda: 1.0
+  fm_infer_steps_ub: 1
+  fm_infer_steps_ui: 1
+  fm_infer_t_end_ub: 1.0
+  fm_infer_t_end_ui: 1.0
+  fm_init_noise_std_ub: 1.0
+  fm_init_noise_std_ui: 1.0
+  fm_sample_k: 128
+  fm_time_dim: 64
+  fm_hidden_mult: 1.0
+  fm_pop_mlp_hidden_mult: 1.0
+  fm_pop_log_power_bundle: 1.0
+  fm_pop_log_power_item: 1.0
+  decompose_t: 1.0
+
+  # stage 3: pop distillation
+  distill_steps: 1000
+  distill_test_every: 25
+  distill_lr: 0.0001
+  distill_l2_reg: 1.0e-8 # 1.0e-6
+  distill_early_stop: 20
+  batch_size_pop_distill: 64
+  batch_size_pref_distill: 64
+
+  pop_distill_num_groups: 4 # 1 = global KL; >1 = per-popularity-group KL
+  pop_distill_temp: 1.0
+  pop_distill_lambda: 1.0
+  pop_distill_pop_power: 0.0
+
+  pop_distill_temp_real: 1.0
+  pop_distill_lambda_ui: 1.0
+
+  pref_distill_temp: 1.2
+  pref_distill_lambda: 0.0
+  pref_distill_pop_power: 0.0
+
+
+iFashion:
+  data_path: './datasets'
+  seed: 42
+  batch_size_train: 2048
+  batch_size_gen_train: 2048
+  batch_size_test: 2048
+  topk: [10, 20, 40, 80]
+  neg_num: 1
+
+  # the following are the best settings
+  aug_type: "ED"
+  ed_interval: 1
+  embedding_sizes: [64]
+  num_layerss: [1]
+  lrs: [1.0e-3]
+  item_level_ratios: [0.2]
+  bundle_level_ratios: [0.2]
+  bundle_agg_ratios: [0]
+  l2_regs: [4.0e-5]
+
+  c_lambdas: [0.25]
+  c_temps: [0.2]
+  BL_BALF_lambda: 5.0e-7 # the regularization weight: BALF_lambda best 5.0e-7
+  IL_BALF_lambda: 5.0e-7 # the regularization weight: BALF_lambda best 5.0e-7
+  ipl_lambda: 1.0e-6 # the IPL loss weight: ipl_lambda
+
+  epochs: 100
+  test_interval: 5 
+
+  # stage 2: flow matching generation
+  gen_steps_ub: 2000 # total training batches for UB flow matcher
+  gen_steps_ui: 2000 # total training batches for UI flow matcher
+  gen_lr_ub: 0.0003
+  gen_lr_ui: 0.0003
+  gen_l2_reg: 1.0e-4
+  gen_test_every: 200 # run validation/testing every N batches
+  curriculum_enabled: false
+  curriculum_warmup_ratio: 0.5
+  fm_bpr_lambda: 1.0
+  fm_l2_lambda: 1.0
+  fm_infer_steps_ub: 1
+  fm_infer_steps_ui: 1
+  fm_infer_t_end_ub: 1.0
+  fm_infer_t_end_ui: 1.0
+  fm_init_noise_std_ub: 1.0
+  fm_init_noise_std_ui: 1.0
+  fm_sample_k: 128
+  fm_time_dim: 64
+  fm_hidden_mult: 1.0
+  fm_pop_mlp_hidden_mult: 1.0
+  fm_pop_log_power_bundle: 1.0
+  fm_pop_log_power_item: 1.0
+  decompose_t: 1.0
+
+  # stage 3: pop distillation
+  distill_steps: 3000
+  distill_test_every: 50
+  distill_lr: 0.0001
+  distill_l2_reg: 1.0e-8
+  distill_early_stop: 10
+  batch_size_pop_distill: 64
+  batch_size_pref_distill: 64
+
+  pop_distill_num_groups: 4 # 1 = global KL; >1 = per-popularity-group KL
+  pop_distill_temp: 1.0
+  pop_distill_lambda: 1.0
+  pop_distill_pop_power: 0.0
+
+  pop_distill_temp_real: 1.0
+  pop_distill_lambda_ui: 0.0
+
+  pref_distill_lambda: 0.0
+  pref_distill_temp: 0.8
+  pref_distill_pop_power: 0.0
